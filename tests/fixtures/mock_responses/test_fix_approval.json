@@ -1,0 +1,16 @@
+[
+  {
+    "rationale": "The test expectation is wrong: Calculator.square(3) = 9, not 100. Fix the test (the bug is in the test, not in production code).",
+    "patches": [
+      {
+        "path": "src/test/java/com/example/CalculatorTest.java",
+        "new_content": "package com.example;\n\nimport org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\nclass CalculatorTest {\n    @Test\n    void squareReturnsXSquared() {\n        Calculator c = new Calculator();\n        assertEquals(9, c.square(3));\n    }\n}\n",
+        "rationale": "Corrected expected value from 100 to 9 — Calculator.square is multiplicatively correct."
+      }
+    ],
+    "input_tokens": 950,
+    "output_tokens": 280,
+    "cost_usd": 0.0,
+    "model": "mock-v1"
+  }
+]

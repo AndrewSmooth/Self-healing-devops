@@ -1,0 +1,30 @@
+[
+  {
+    "rationale": "Add the missing semicolon at line 11 of Calculator.java. (Mock iter 1 — intentionally ignoring the multiply3 typo so we can demonstrate a second iteration.)",
+    "patches": [
+      {
+        "path": "src/main/java/com/example/Calculator.java",
+        "new_content": "package com.example;\n\npublic class Calculator {\n    private final MathUtils utils = new MathUtils();\n\n    public int add(int a, int b) {\n        return a + b;\n    }\n\n    public int square(int x) {\n        return utils.multiply(x, x);\n    }\n\n    public int cube(int x) {\n        return utils.multiply3(x, x, x);\n    }\n}\n",
+        "rationale": "Added missing semicolon on the return statement of square()."
+      }
+    ],
+    "input_tokens": 1200,
+    "output_tokens": 280,
+    "cost_usd": 0.0,
+    "model": "mock-v1"
+  },
+  {
+    "rationale": "Calculator.cube() calls a non-existent MathUtils.multiply3 method. Add it to MathUtils.",
+    "patches": [
+      {
+        "path": "src/main/java/com/example/MathUtils.java",
+        "new_content": "package com.example;\n\npublic class MathUtils {\n    public int multiply(int a, int b) {\n        return a * b;\n    }\n\n    public int multiply3(int a, int b, int c) {\n        return a * b * c;\n    }\n}\n",
+        "rationale": "Added missing multiply3 method that Calculator.cube depends on."
+      }
+    ],
+    "input_tokens": 1350,
+    "output_tokens": 220,
+    "cost_usd": 0.0,
+    "model": "mock-v1"
+  }
+]

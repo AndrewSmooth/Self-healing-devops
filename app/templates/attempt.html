@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Attempt #{{ attempt.id if attempt else "?" }}{% endblock %}
+{% block content %}
+  {% if not attempt %}
+    <p>Попытка не найдена.</p>
+  {% else %}
+    <h1>Попытка #{{ attempt.id }}</h1>
+    <p>
+      Repo: {{ attempt.repository.name }} · Pipeline:
+      {{ attempt.gitlab_pipeline_id }} · Branch: <code>{{ attempt.branch }}</code><br>
+      Status: <span class="badge badge-{{ attempt.status }}">{{ attempt.status }}</span> ·
+      Category: {{ attempt.error_category }} ·
+      Original SHA: <code>{{ attempt.original_branch_sha[:10] }}</code>
+    </p>
+
+    {% if attempt.status == "AWAITING_APPROVAL" %}
+      {% set pending = attempt.iterations[-1] %}
+      <div style="background:#fff3cd; padding:16px; border-radius:6px; margin:16px 0;">
+        <strong>Требуется ваше решение: LLM предлагает изменить тестовый файл</strong>
+        <p style="margin:8px 0 12px 0; font-size: 0.92rem;">
+          Reject отменит правку и откатит ветку к исходному SHA (если были предыдущие коммиты).
+          Approve запустит push и новый pipeline.
+        </p>
+        {% if pending and pending.proposed_patches %}
+          <div style="margin-bottom:12px">
+            {% for p in pending.proposed_patches %}
+              <div style="margin-bottom:6px">
+                {% if p.path.startswith("src/test/") %}
+                  <span class="badge" style="background:#f8d7da;color:#721c24">TEST FILE</span>
+                {% else %}
+                  <span class="badge" style="background:#d4edda;color:#155724">PROD FILE</span>
+                {% endif %}
+                <code>{{ p.path }}</code> — <span style="font-size:0.9rem">{{ p.rationale }}</span>
+              </div>
+            {% endfor %}
+          </div>
+          {% if pending.patch_diff %}
+            <details style="margin-bottom:12px">
+              <summary>Полный diff</summary>
+              <pre>{{ pending.patch_diff }}</pre>
+            </details>
+          {% endif %}
+        {% endif %}
+        <div>
+          <form method="post" action="/attempts/{{ attempt.id }}/approve" style="display:inline">
+            <button class="btn btn-approve">Approve &amp; push</button>
+          </form>
+          <form method="post" action="/attempts/{{ attempt.id }}/reject" style="display:inline">
+            <button class="btn btn-reject">Reject &amp; rollback</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+
+    <h2>Итерации</h2>
+    {% for it in attempt.iterations %}
+      <div style="background:#fff; padding:16px; border-radius:6px; margin-bottom:12px;">
+        <strong>Итерация {{ it.iteration_no }}</strong> ·
+        LLM: {{ it.llm_provider }}/{{ it.llm_model }} ·
+        Tokens: {{ it.llm_input_tokens }}/{{ it.llm_output_tokens }} ·
+        Cost: ${{ "%.4f"|format(it.llm_cost_usd) }} ·
+        {% if it.build_status %}
+          Build: <span class="badge badge-{{ it.build_status }}">{{ it.build_status }}</span>
+        {% endif %}
+        {% if it.patch_diff %}
+          <details style="margin-top:8px">
+            <summary>Diff</summary>
+            <pre>{{ it.patch_diff }}</pre>
+          </details>
+        {% endif %}
+      </div>
+    {% else %}
+      <p>Итераций пока нет.</p>
+    {% endfor %}
+
+    <h2>Аудит</h2>
+    <table>
+      <thead><tr><th>Time</th><th>Event</th><th>Level</th></tr></thead>
+      <tbody>
+        {% for log in attempt.audit_logs %}
+          <tr>
+            <td>{{ log.ts.strftime("%H:%M:%S") }}</td>
+            <td>{{ log.event }}</td>
+            <td>{{ log.level }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+{% endblock %}

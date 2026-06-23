@@ -1,0 +1,16 @@
+[
+  {
+    "rationale": "junit-jupiter 99.99.99 doesn't exist; bump to a real release (5.10.0).",
+    "patches": [
+      {
+        "path": "pom.xml",
+        "new_content": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n    <modelVersion>4.0.0</modelVersion>\n    <groupId>com.example</groupId>\n    <artifactId>broken-deps</artifactId>\n    <version>1.0-SNAPSHOT</version>\n    <packaging>jar</packaging>\n\n    <properties>\n        <maven.compiler.source>17</maven.compiler.source>\n        <maven.compiler.target>17</maven.compiler.target>\n        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>\n    </properties>\n\n    <dependencies>\n        <dependency>\n            <groupId>org.junit.jupiter</groupId>\n            <artifactId>junit-jupiter</artifactId>\n            <version>5.10.0</version>\n            <scope>test</scope>\n        </dependency>\n    </dependencies>\n</project>\n",
+        "rationale": "Replaced non-existent version 99.99.99 with the well-known 5.10.0 release."
+      }
+    ],
+    "input_tokens": 800,
+    "output_tokens": 320,
+    "cost_usd": 0.0,
+    "model": "mock-v1"
+  }
+]

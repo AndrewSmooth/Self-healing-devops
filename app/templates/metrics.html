@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Метрики · Self-Healing CI/CD{% endblock %}
+{% block content %}
+  <h1>Метрики</h1>
+  {% if not stats.total_attempts %}
+    <p>Пока нет данных — ни одного запуска heal-цикла не было.</p>
+  {% else %}
+
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-label">Total heal attempts</div>
+      <div class="stat-value">{{ stats.total_attempts }}</div>
+      <div class="stat-sub">{{ stats.terminal_total }} завершено</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Success rate</div>
+      <div class="stat-value">{{ "%.0f"|format(stats.success_rate * 100) }}%</div>
+      <div class="stat-sub">{{ stats.by_status.SUCCESS }} / {{ stats.terminal_total }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">MTTR</div>
+      <div class="stat-value">{{ stats.mttr_sec }} s</div>
+      <div class="stat-sub">avg time to green (SUCCESS only)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">LLM cost (all-time)</div>
+      <div class="stat-value">${{ "%.4f"|format(stats.total_cost_usd) }}</div>
+      <div class="stat-sub">
+        {{ stats.total_input_tokens }} in · {{ stats.total_output_tokens }} out
+      </div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h3>Распределение исходов</h3>
+      <canvas id="chart-status" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Успех по итерациям</h3>
+      <canvas id="chart-iter" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>По категориям ошибок</h3>
+      <canvas id="chart-category" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Активность за {{ stats.window_days }} дней</h3>
+      <canvas id="chart-daily" height="220"></canvas>
+    </div>
+    <div class="chart-card" style="grid-column: span 2">
+      <h3>Стоимость LLM по дням (USD)</h3>
+      <canvas id="chart-cost" height="160"></canvas>
+    </div>
+  </div>
+
+  <script id="stats-data" type="application/json">{{ stats | tojson }}</script>
+  <script>
+    const stats = JSON.parse(document.getElementById('stats-data').textContent);
+    const palette = {
+      SUCCESS: '#28a745', FAILED: '#dc3545', ROLLED_BACK: '#fd7e14',
+      ABANDONED: '#6c757d', RUNNING: '#ffc107', PENDING: '#adb5bd',
+      AWAITING_APPROVAL: '#17a2b8',
+    };
+
+    new Chart(document.getElementById('chart-status'), {
+      type: 'doughnut',
+      data: {
+        labels: Object.keys(stats.by_status).filter(k => stats.by_status[k] > 0),
+        datasets: [{
+          data: Object.keys(stats.by_status)
+            .filter(k => stats.by_status[k] > 0)
+            .map(k => stats.by_status[k]),
+          backgroundColor: Object.keys(stats.by_status)
+            .filter(k => stats.by_status[k] > 0)
+            .map(k => palette[k] || '#999'),
+        }],
+      },
+      options: { plugins: { legend: { position: 'bottom' } } },
+    });
+
+    new Chart(document.getElementById('chart-iter'), {
+      type: 'bar',
+      data: {
+        labels: ['1-shot', '2-shot', '3-shot'],
+        datasets: [{
+          label: 'Successes',
+          data: [stats.by_iter[1] || 0, stats.by_iter[2] || 0, stats.by_iter[3] || 0],
+          backgroundColor: ['#28a745', '#5fbf6d', '#9bd9a5'],
+        }],
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+      },
+    });
+
+    new Chart(document.getElementById('chart-category'), {
+      type: 'bar',
+      data: {
+        labels: Object.keys(stats.by_category),
+        datasets: [{
+          label: 'Attempts',
+          data: Object.values(stats.by_category),
+          backgroundColor: '#0d6efd',
+        }],
+      },
+      options: {
+        indexAxis: 'y',
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true, ticks: { precision: 0 } } },
+      },
+    });
+
+    new Chart(document.getElementById('chart-daily'), {
+      type: 'bar',
+      data: {
+        labels: Object.keys(stats.daily_attempts),
+        datasets: [{
+          label: 'Heal attempts',
+          data: Object.values(stats.daily_attempts),
+          backgroundColor: '#6f42c1',
+        }],
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+      },
+    });
+
+    new Chart(document.getElementById('chart-cost'), {
+      type: 'line',
+      data: {
+        labels: Object.keys(stats.daily_cost),
+        datasets: [{
+          label: 'USD',
+          data: Object.values(stats.daily_cost),
+          borderColor: '#e83e8c',
+          backgroundColor: 'rgba(232,62,140,0.15)',
+          tension: 0.25,
+          fill: true,
+        }],
+      },
+      options: { plugins: { legend: { display: false } } },
+    });
+  </script>
+
+  {% endif %}
+{% endblock %}

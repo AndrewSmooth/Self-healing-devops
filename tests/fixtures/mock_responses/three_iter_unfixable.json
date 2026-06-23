@@ -1,0 +1,44 @@
+[
+  {
+    "rationale": "Iter 1 (mock) — pretends to fix by inserting a comment but does NOT actually repair the compile error; the build will fail again.",
+    "patches": [
+      {
+        "path": "src/main/java/com/example/Calculator.java",
+        "new_content": "package com.example;\n\n// heal attempt 1 — placeholder, does not fix the bug\npublic class Calculator {\n    private final MathUtils utils = new MathUtils();\n\n    public int add(int a, int b) {\n        return a + b;\n    }\n\n    public int square(int x) {\n        return utils.multiply(x, x)\n    }\n}\n",
+        "rationale": "no real fix, just a comment marker"
+      }
+    ],
+    "input_tokens": 1100,
+    "output_tokens": 240,
+    "cost_usd": 0.0,
+    "model": "mock-v1"
+  },
+  {
+    "rationale": "Iter 2 (mock) — another bogus attempt; bug remains.",
+    "patches": [
+      {
+        "path": "src/main/java/com/example/Calculator.java",
+        "new_content": "package com.example;\n\n// heal attempt 2 — still no real fix\npublic class Calculator {\n    private final MathUtils utils = new MathUtils();\n\n    public int add(int a, int b) {\n        return a + b;\n    }\n\n    public int square(int x) {\n        return utils.multiply(x, x)\n    }\n}\n",
+        "rationale": "still no real fix"
+      }
+    ],
+    "input_tokens": 1100,
+    "output_tokens": 240,
+    "cost_usd": 0.0,
+    "model": "mock-v1"
+  },
+  {
+    "rationale": "Iter 3 (mock) — final bogus attempt; the build will fail and the rollback should trigger.",
+    "patches": [
+      {
+        "path": "src/main/java/com/example/Calculator.java",
+        "new_content": "package com.example;\n\n// heal attempt 3 — last useless try, expect rollback\npublic class Calculator {\n    private final MathUtils utils = new MathUtils();\n\n    public int add(int a, int b) {\n        return a + b;\n    }\n\n    public int square(int x) {\n        return utils.multiply(x, x)\n    }\n}\n",
+        "rationale": "still does not fix"
+      }
+    ],
+    "input_tokens": 1100,
+    "output_tokens": 240,
+    "cost_usd": 0.0,
+    "model": "mock-v1"
+  }
+]

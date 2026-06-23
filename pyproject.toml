@@ -1,0 +1,61 @@
+[project]
+name = "self-healing-devops"
+version = "0.1.0"
+description = "Self-healing CI/CD system that auto-fixes failed GitLab pipelines using LLMs"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy>=2.0",
+    "alembic>=1.14",
+    "asyncpg>=0.30",
+    "psycopg2-binary>=2.9",
+    "celery[redis]>=5.4",
+    "redis>=5.2",
+    "python-gitlab>=5.1",
+    "GitPython>=3.1",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.17",
+    "httpx>=0.28",
+    "anthropic>=0.40",
+    "google-genai>=0.3",
+    "openai>=1.50",
+    "json-repair>=0.30",
+    "cryptography>=44.0",
+    "structlog>=24.4",
+    "typer>=0.15",
+    "rich>=13.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "pytest-cov>=6.0",
+    "ruff>=0.8",
+    "mypy>=1.13",
+]
+benchmark = [
+    "matplotlib>=3.9",
+    "openpyxl>=3.1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "SIM"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]

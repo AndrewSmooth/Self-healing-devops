@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ repo.name }} · история{% endblock %}
+{% block content %}
+  <h1>{{ repo.name }} — история восстановлений</h1>
+  {% if attempts %}
+    <table>
+      <thead>
+        <tr><th>#</th><th>Pipeline</th><th>Branch</th><th>Status</th><th>Category</th><th>Started</th><th>Finished</th></tr>
+      </thead>
+      <tbody>
+        {% for a in attempts %}
+          <tr>
+            <td><a href="/attempts/{{ a.id }}">{{ a.id }}</a></td>
+            <td>{{ a.gitlab_pipeline_id }}</td>
+            <td>{{ a.branch }}</td>
+            <td><span class="badge badge-{{ a.status }}">{{ a.status }}</span></td>
+            <td>{{ a.error_category }}</td>
+            <td>{{ a.started_at.strftime("%Y-%m-%d %H:%M") }}</td>
+            <td>{{ a.finished_at.strftime("%Y-%m-%d %H:%M") if a.finished_at else "—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Попыток восстановления ещё не было.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Self-Healing CI/CD{% endblock %}
+{% block content %}
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-label">Подключённые репо</div>
+      <div class="stat-value">{{ summary.repos_total }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">In-flight</div>
+      <div class="stat-value">{{ summary.in_flight }}</div>
+      <div class="stat-sub">PENDING / RUNNING / AWAITING_APPROVAL</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Success rate</div>
+      <div class="stat-value">
+        {% if summary.terminal %}
+          {{ "%.0f"|format(summary.success_rate * 100) }}%
+        {% else %}
+          —
+        {% endif %}
+      </div>
+      <div class="stat-sub">all-time, {{ summary.terminal }} завершённых</div>
+    </div>
+    <div class="stat-box">
+      <a href="/metrics" style="text-decoration:none;color:inherit">
+        <div class="stat-label">Подробные метрики</div>
+        <div class="stat-value" style="font-size:1.1rem;margin-top:8px">→ /metrics</div>
+      </a>
+    </div>
+  </div>
+
+  <h1>Подключённые репозитории</h1>
+  {% if repos %}
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Name</th><th>Branch</th><th>LLM</th><th>Enabled</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for r in repos %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td>{{ r.name }}</td>
+            <td><code>{{ r.default_branch }}</code></td>
+            <td>{{ r.llm_provider }}</td>
+            <td>{{ "✓" if r.enabled else "✗" }}</td>
+            <td><a href="/repos/{{ r.id }}/history">История</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Пока ни одного репозитория. Подключите через <code>POST /api/repos</code>.</p>
+  {% endif %}
+
+  <h1 style="margin-top:32px">Последние попытки</h1>
+  {% if recent %}
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Repo</th><th>Pipeline</th><th>Branch</th>
+          <th>Status</th><th>Category</th><th>Started</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in recent %}
+          <tr>
+            <td><a href="/attempts/{{ a.id }}">{{ a.id }}</a></td>
+            <td>{{ a.repository.name if a.repository else a.repository_id }}</td>
+            <td>{{ a.gitlab_pipeline_id }}</td>
+            <td><code>{{ a.branch }}</code></td>
+            <td><span class="badge badge-{{ a.status }}">{{ a.status }}</span></td>
+            <td>{{ a.error_category }}</td>
+            <td>{{ a.started_at.strftime("%Y-%m-%d %H:%M") }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Пока ничего не происходило.</p>
+  {% endif %}
+{% endblock %}
